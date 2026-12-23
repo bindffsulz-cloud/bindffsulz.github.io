@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator King Sulthan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #09090b;
+            --card-bg: #121216;
+            --panel-bg: #18181f;
+            --gold-primary: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-dark: #aa7c11;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --btn-num: #1e1e26;
+            --btn-num-hover: #2a2a36;
+            --btn-op: #262115;
+            --btn-op-hover: #38301d;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1f1a0d 0%, var(--bg-dark) 60%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 360px 280px;
+            gap: 20px;
+            max-width: 100%;
+        }
+
+        @media (max-width: 720px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                width: 100%;
+                max-width: 380px;
+            }
+        }
+
+        .calculator, .history-panel {
+            background: var(--card-bg);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 20px rgba(212, 175, 55, 0.08);
+            overflow: hidden;
+        }
+
+        .header {
+            padding: 18px 20px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.12);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .crown-icon {
+            color: var(--gold-primary);
+            font-size: 1.2rem;
+        }
+
+        .brand h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold-primary), var(--gold-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sound-toggle {
+            background: transparent;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: var(--gold-primary);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(212, 175, 55, 0.15);
+        }
+
+        .display {
+            padding: 24px 20px 18px;
+            text-align: right;
+            background: linear-gradient(180deg, rgba(24,24,31,0.5) 0%, transparent 100%);
+        }
+
+        .expression {
+            min-height: 22px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            word-wrap: break-word;
+        }
+
+        .result {
+            font-size: 2.3rem;
+            font-weight: 700;
+            color: var(--text-main);
+            word-wrap: break-word;
+            line-height: 1.1;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 16px 20px 22px;
+        }
+
+        button.key {
+            height: 58px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            background: var(--btn-num);
+            color: var(--text-main);
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+            user-select: none;
+        }
+
+        button.key:hover {
+            background: var(--btn-num-hover);
+        }
+
+        button.key:active {
+            transform: scale(0.93);
+        }
+
+        button.key.op {
+            background: var(--btn-op);
+            color: var(--gold-primary);
+            border-color: rgba(212, 175, 55, 0.2);
+        }
+
+        button.key.op:hover {
+            background: var(--btn-op-hover);
+        }
+
+        button.key.clear {
+            color: var(--danger);
+        }
+
+        button.key.equals {
+            grid-column: span 2;
+            background: linear-gradient(135deg, var(--gold-primary), var(--gold-dark));
+            color: #09090b;
+            font-weight: 700;
+            border: none;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.35);
+        }
+
+        button.key.equals:hover {
+            filter: brightness(1.1);
+        }
+
+        .history-panel {
+            display: flex;
+            flex-direction: column;
+            max-height: 500px;
+        }
+
+        .history-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-header h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            color: var(--gold-light);
+            letter-spacing: 0.5px;
+        }
+
+        .clear-history {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .clear-history:hover {
+            color: var(--danger);
+        }
+
+        .history-list {
+            padding: 14px 18px;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-empty {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .history-item {
+            background: var(--panel-bg);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            text-align: right;
+        }
+
+        .history-item:hover {
+            border-color: rgba(212, 175, 55, 0.4);
+        }
+
+        .history-exp {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .history-res {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--gold-primary);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Kalkulator -->
+    <div class="calculator">
+        <div class="header">
+            <div class="brand">
+                <span class="crown-icon">👑</span>
+                <h1>KING SULTHAN</h1>
+            </div>
+            <button class="sound-toggle" id="soundToggle" title="Aktifkan/Matikan Suara">🔊 On</button>
+        </div>
+
+        <div class="display">
+            <div class="expression" id="expression"></div>
+            <div class="result" id="result">0</div>
+        </div>
+
+        <div class="keypad">
+            <button class="key op clear" data-action="clear">C</button>
+            <button class="key op" data-action="delete">⌫</button>
+            <button class="key op" data-value="%">%</button>
+            <button class="key op" data-value="/">÷</button>
+
+            <button class="key" data-value="7">7</button>
+            <button class="key" data-value="8">8</button>
+            <button class="key" data-value="9">9</button>
+            <button class="key op" data-value="*">×</button>
+
+            <button class="key" data-value="4">4</button>
+            <button class="key" data-value="5">5</button>
+            <button class="key" data-value="6">6</button>
+            <button class="key op" data-value="-">−</button>
+
+            <button class="key" data-value="1">1</button>
+            <button class="key" data-value="2">2</button>
+            <button class="key" data-value="3">3</button>
+            <button class="key op" data-value="+">+</button>
+
+            <button class="key" data-value="0">0</button>
+            <button class="key" data-value=".">.</button>
+            <button class="key equals" data-action="equals">=</button>
+        </div>
+    </div>
+
+    <!-- Panel Riwayat -->
+    <div class="history-panel">
+        <div class="history-header">
+            <h2>Riwayat</h2>
+            <button class="clear-history" id="clearHistory">Hapus</button>
+        </div>
+        <div class="history-list" id="historyList">
+            <div class="history-empty">Belum ada perhitungan.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const expressionEl = document.getElementById('expression');
+    const resultEl = document.getElementById('result');
+    const historyListEl = document.getElementById('historyList');
+    const clearHistoryBtn = document.getElementById('clearHistory');
+    const soundToggleBtn = document.getElementById('soundToggle');
+
+    let currentInput = '0';
+    let lastExpression = '';
+    let shouldReset = false;
+    let soundEnabled = true;
+
+    // Web Audio API untuk efek klik tombol
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playClickSound(isEquals = false) {
+        if (!soundEnabled) return;
+        try {
+            if (!audioCtx) audioCtx = new AudioContext();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = isEquals ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(isEquals ? 520 : 380, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(isEquals ? 260 : 120, audioCtx.currentTime + 0.06);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.07);
+        } catch (e) {}
+    }
+
+    soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggleBtn.textContent = soundEnabled ? '🔊 On' : '🔇 Off';
+    });
+
+    // Load riwayat dari localStorage
+    let history = JSON.parse(localStorage.getItem('kingSulthanCalcHistory') || '[]');
+
+    function renderHistory() {
+        if (history.length === 0) {
+            historyListEl.innerHTML = '<div class="history-empty">Belum ada perhitungan.</div>';
+            return;
+        }
+        historyListEl.innerHTML = history.map((item, idx) => `
+            <div class="history-item" data-index="${idx}" title="Klik untuk gunakan hasil">
+                <div class="history-exp">${item.expression} =</div>
+                <div class="history-res">${item.result}</div>
+            </div>
+        `).join('');
+
+        document.querySelectorAll('.history-item').forEach(el => {
+            el.addEventListener('click', () => {
+                const item = history[el.dataset.index];
+                currentInput = String(item.result);
+                lastExpression = item.expression;
+                shouldReset = true;
+                updateDisplay();
+                playClickSound();
+            });
+        });
+    }
+
+    function saveHistory(expression, result) {
+        history.unshift({ expression, result });
+        if (history.length > 30) history.pop();
+        localStorage.setItem('kingSulthanCalcHistory', JSON.stringify(history));
+        renderHistory();
+    }
+
+    clearHistoryBtn.addEventListener('click', () => {
+        history = [];
+        localStorage.removeItem('kingSulthanCalcHistory');
+        renderHistory();
+    });
+
+    function updateDisplay() {
+        expressionEl.textContent = lastExpression;
+        resultEl.textContent = currentInput.replace(/\*/g, '×').replace(/\//g, '÷');
+    }
+
+    function appendValue(val) {
+        const operators = ['+', '-', '*', '/', '%'];
+        if (shouldReset) {
+            if (operators.includes(val)) {
+                shouldReset = false;
+            } else {
+                currentInput = '0';
+                lastExpression = '';
+                shouldReset = false;
+            }
+        }
+
+        if (currentInput === '0' && !operators.includes(val) && val !== '.') {
+            currentInput = val;
+        } else if (val === '.') {
+            const parts = currentInput.split(/[\+\-\*\/\%]/);
+            if (!parts[parts.length - 1].includes('.')) {
+                currentInput += val;
+            }
+        } else {
+            const lastChar = currentInput.slice(-1);
+            if (operators.includes(lastChar) && operators.includes(val)) {
+                currentInput = currentInput.slice(0, -1) + val;
+            } else {
+                currentInput += val;
+            }
+        }
+        updateDisplay();
+    }
+
+    function clearAll() {
+        currentInput = '0';
+        lastExpression = '';
+        shouldReset = false;
+        updateDisplay();
+    }
+
+    function deleteLast() {
+        if (shouldReset || currentInput.length <= 1) {
+            currentInput = '0';
+            shouldReset = false;
+        } else {
+            currentInput = currentInput.slice(0, -1);
+        }
+        updateDisplay();
+    }
+
+    function calculate() {
+        try {
+            const displayExp = currentInput.replace(/\*/g, '×').replace(/\//g, '÷');
+            const sanitized = currentInput.replace(/%/g, '/100');
+            // Evaluasi aman untuk ekspresi matematika dasar
+            if (!/^[0-9+\-*/.() ]+$/.test(sanitized)) return;
+            let evalResult = Function('"use strict";return (' + sanitized + ')')();
+            if (!isFinite(evalResult) || isNaN(evalResult)) {
+                currentInput = 'Error';
+            } else {
+                evalResult = Math.round(evalResult * 1e10) / 1e10;
+                lastExpression = displayExp;
+                saveHistory(displayExp, evalResult);
+                currentInput = String(evalResult);
+            }
+            shouldReset = true;
+            updateDisplay();
+        } catch {
+            currentInput = 'Error';
+            shouldReset = true;
+            updateDisplay();
+        }
+    }
+
+    // Event klik tombol
+    document.querySelectorAll('.key').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const value = btn.dataset.value;
+            const action = btn.dataset.action;
+
+            if (value !== undefined) {
+                appendValue(value);
+                playClickSound();
+            } else if (action === 'clear') {
+                clearAll();
+                playClickSound();
+            } else if (action === 'delete') {
+                deleteLast();
+                playClickSound();
+            } else if (action === 'equals') {
+                calculate();
+                playClickSound(true);
+            }
+        });
+    });
+
+    // Dukungan keyboard fisik
+    document.addEventListener('keydown', (e) => {
+        if ((e.key >= '0' && e.key <= '9') || ['+', '-', '*', '/', '.', '%'].includes(e.key)) {
+            appendValue(e.key);
+            playClickSound();
+        } else if (e.key === 'Enter' || e.key === '=') {
+            e.preventDefault();
+            calculate();
+            playClickSound(true);
+        } else if (e.key === 'Backspace') {
+            deleteLast();
+            playClickSound();
+        } else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') {
+            clearAll();
+            playClickSound();
+        }
+    });
+
+    renderHistory();
+    updateDisplay();
+</script>
+</body>
+</html>
